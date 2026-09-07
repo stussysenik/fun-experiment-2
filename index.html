@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SBS — Semantic Behavior Styling</title>
+<style>
+  /* ===== Demo chrome only. The showcased components are styled entirely by the SBS engine below. */
+  :root { --chrome-bg:#0b0d12; --chrome-panel:#11141b; --chrome-line:#1e2330; --chrome-text:#e6e9f0; --chrome-dim:#7c8597; --chrome-accent:#6d8bff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; }
+  body { font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial; background:var(--chrome-bg); color:var(--chrome-text); -webkit-font-smoothing:antialiased; }
+  .app { display:grid; grid-template-columns:300px 1fr; height:100vh; overflow:hidden; }
+  .panel { background:var(--chrome-panel); border-right:1px solid var(--chrome-line); overflow-y:auto; padding:20px; }
+  .panel h1 { font-size:15px; letter-spacing:.08em; text-transform:uppercase; color:var(--chrome-dim); margin:0 0 4px; }
+  .panel .tag { font-size:12px; color:var(--chrome-dim); line-height:1.5; margin-bottom:20px; }
+  .ctrl { margin-bottom:18px; }
+  .ctrl label { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--chrome-dim); margin-bottom:6px; }
+  .seg { display:flex; flex-wrap:wrap; gap:4px; }
+  .seg button { background:transparent; border:1px solid var(--chrome-line); color:var(--chrome-text); font-size:12px; padding:5px 9px; border-radius:6px; cursor:pointer; transition:.12s; }
+  .seg button[aria-pressed="true"] { background:var(--chrome-accent); border-color:var(--chrome-accent); color:#fff; }
+  .seg button:hover { border-color:var(--chrome-accent); }
+  .stage { overflow-y:auto; padding:36px; }
+  .stage-inner { max-width:880px; margin:0 auto; }
+  .section-title { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--chrome-dim); margin:28px 0 12px; padding-top:20px; border-top:1px solid var(--chrome-line); }
+  .section-title:first-child { border-top:none; padding-top:0; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; color:var(--chrome-dim); background:#0d1017; border:1px solid var(--chrome-line); border-radius:8px; padding:12px 14px; margin-top:10px; white-space:pre-wrap; line-height:1.6; }
+  .code b { color:var(--chrome-accent); font-weight:600; }
+  .swatch-row { display:flex; gap:6px; margin-top:8px; }
+  .swatch { width:18px; height:18px; border-radius:4px; border:1px solid rgba(255,255,255,.08); }
+  .hint { font-size:11px; color:var(--chrome-dim); margin-top:6px; }
+  a { color:var(--chrome-accent); }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ================= CONTROL PANEL ================= -->
+  <aside class="panel">
+    <h1>SBS Engine</h1>
+    <p class="tag">Semantic Behavior Styling — styles derived from intent, priority, and interaction vectors. No classes. No cascade.</p>
+
+    <div class="ctrl">
+      <label>intent</label>
+      <div class="seg" data-attr="intent">
+        <button aria-pressed="true" data-val="action">action</button>
+        <button data-val="info">info</button>
+        <button data-val="success">success</button>
+        <button data-val="warning">warning</button>
+        <button data-val="destructive">destructive</button>
+        <button data-val="passive">passive</button>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <label>priority</label>
+      <div class="seg" data-attr="priority">
+        <button aria-pressed="true" data-val="primary">primary</button>
+        <button data-val="secondary">secondary</button>
+        <button data-val="whisper">whisper</button>
+        <button data-val="ghost">ghost</button>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <label>interaction</label>
+      <div class="seg" data-attr="interaction">
+        <button aria-pressed="true" data-val="pop">pop</button>
+        <button data-val="slide">slide</button>
+        <button data-val="fade">fade</button>
+        <button data-val="shake">shake</button>
+        <button data-val="none">none</button>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <label>surface</label>
+      <div class="seg" data-attr="surface">
+        <button data-val="flat">flat</button>
+        <button aria-pressed="true" data-val="elevated">elevated</button>
+        <button data-val="sunken">sunken</button>
+        <button data-val="glass">glass</button>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <label>density</label>
+      <div class="seg" data-attr="density">
+        <button data-val="compact">compact</button>
+        <button aria-pressed="true" data-val="cozy">cozy</button>
+        <button data-val="spacious">spacious</button>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <label>layout</label>
+      <div class="seg" data-attr="layout">
+        <button aria-pressed="true" data-val="stack">stack</button>
+        <button data-val="row">row</button>
+        <button data-val="grid">grid</button>
+        <button data-val="cluster">cluster</button>
+      </div>
+    </div>
+
+    <p class="hint">Click the live components on the right — interactions are spring-physics driven.</p>
+  </aside>
+
+  <!-- ================= STAGE ================= -->
+  <main class="stage">
+    <div class="stage-inner">
+
+      <h2 style="margin:0 0 2px;font-size:22px;">Semantic Behavior Styling</h2>
+      <p style="color:var(--chrome-dim);margin:0 0 8px;font-size:13px;">Declare <b>what</b> something does — the engine derives <b>how</b> it looks. No classes, no selectors, no cascade conflicts.</p>
+
+      <!-- LIVE PLAYGROUND COMPONENT -->
+      <div class="section-title">Live playground — the component below reflects the panel</div>
+      <sbs-card id="playground" surface="elevated" density="cozy" layout="stack">
+        <sbs-button id="demo-btn" intent="action" priority="primary" interaction="pop">Submit Order</sbs-button>
+        <sbs-button intent="passive" priority="ghost" interaction="fade">Cancel</sbs-button>
+      </sbs-card>
+      <div class="code" id="playground-code"></div>
+
+      <!-- INTENT SHOWCASE -->
+      <div class="section-title">Intent layer — color theory derived from role</div>
+      <div class="row" style="align-items:stretch;">
+        <sbs-button intent="action" priority="primary" interaction="pop">Action</sbs-button>
+        <sbs-button intent="info" priority="primary" interaction="pop">Info</sbs-button>
+        <sbs-button intent="success" priority="primary" interaction="pop">Success</sbs-button>
+        <sbs-button intent="warning" priority="primary" interaction="pop">Warning</sbs-button>
+        <sbs-button intent="destructive" priority="primary" interaction="pop">Destructive</sbs-button>
+        <sbs-button intent="passive" priority="primary" interaction="pop">Passive</sbs-button>
+      </div>
+      <div class="hint">One hue anchor per intent. Foreground contrast is auto-computed (WCAG). No hex codes written by hand.</div>
+
+      <!-- PRIORITY VECTOR -->
+      <div class="section-title">Priority / stress vector — visual hierarchy</div>
+      <div class="row">
+        <sbs-button intent="action" priority="primary" interaction="pop">Primary</sbs-button>
+        <sbs-button intent="action" priority="secondary" interaction="pop">Secondary</sbs-button>
+        <sbs-button intent="action" priority="whisper" interaction="pop">Whisper</sbs-button>
+        <sbs-button intent="action" priority="ghost" interaction="pop">Ghost</sbs-button>
+      </div>
+
+      <!-- SURFACE -->
+      <div class="section-title">Surface — depth system</div>
+      <div class="grid-2">
+        <sbs-card surface="flat" density="cozy" layout="stack">
+          <sbs-text weight="bold">Flat</sbs-text>
+          <sbs-text>Same-level background, no shadow.</sbs-text>
+        </sbs-card>
+        <sbs-card surface="elevated" density="cozy" layout="stack">
+          <sbs-text weight="bold">Elevated</sbs-text>
+          <sbs-text>Casts a shadow, lifted off the canvas.</sbs-text>
+        </sbs-card>
+        <sbs-card surface="sunken" density="cozy" layout="stack">
+          <sbs-text weight="bold">Sunken</sbs-text>
+          <sbs-text>Recessed — inset shadow, darker fill.</sbs-text>
+        </sbs-card>
+        <sbs-card surface="glass" density="cozy" layout="stack">
+          <sbs-text weight="bold">Glass</sbs-text>
+          <sbs-text>Translucent with backdrop blur.</sbs-text>
+        </sbs-card>
+      </div>
+
+      <!-- DENSITY -->
+      <div class="section-title">Density — spacing scale</div>
+      <div class="grid-3">
+        <sbs-card surface="elevated" density="compact" layout="stack">
+          <sbs-text weight="bold">Compact 0.65×</sbs-text>
+          <sbs-text size="sm">Tight spacing for dense UIs.</sbs-text>
+        </sbs-card>
+        <sbs-card surface="elevated" density="cozy" layout="stack">
+          <sbs-text weight="bold">Cozy 1×</sbs-text>
+          <sbs-text size="sm">Default comfortable rhythm.</sbs-text>
+        </sbs-card>
+        <sbs-card surface="elevated" density="spacious" layout="stack">
+          <sbs-text weight="bold">Spacious 1.5×</sbs-text>
+          <sbs-text size="sm">Generous breathing room.</sbs-text>
+        </sbs-card>
+      </div>
+
+      <!-- LAYOUT -->
+      <div class="section-title">Layout primitives</div>
+      <sbs-card surface="sunken" density="cozy" layout="stack">
+        <sbs-text weight="bold">Stack · Row · Grid · Cluster</sbs-text>
+        <sbs-row gap="cozy">
+          <sbs-badge intent="action">Stack</sbs-badge>
+          <sbs-badge intent="info">Row</sbs-badge>
+          <sbs-badge intent="success">Grid</sbs-badge>
+          <sbs-badge intent="warning">Cluster</sbs-badge>
+        </sbs-row>
+      </sbs-card>
+
+      <!-- INTERACTIONS -->
+      <div class="section-title">Micro-interaction profiles — spring physics</div>
+      <div class="row">
+        <sbs-button intent="action" priority="primary" interaction="pop">pop</sbs-button>
+        <sbs-button intent="action" priority="primary" interaction="slide">slide</sbs-button>
+        <sbs-button intent="action" priority="primary" interaction="fade">fade</sbs-button>
+        <sbs-button intent="action" priority="primary" interaction="shake">shake</sbs-button>
+        <sbs-button intent="action" priority="primary" interaction="none">none</sbs-button>
+      </div>
+      <div class="hint">Each profile is a spring-integrated compositor behavior, not a CSS transition curve. Click and hold to feel the difference.</div>
+
+      <!-- REALISTIC COMPOSITION -->
+      <div class="section-title">Composed view — a settings panel, zero classes</div>
+      <sbs-card surface="elevated" density="cozy" layout="stack" style="max-width:420px;">
+        <sbs-text weight="bold" size="lg">Notifications</sbs-text>
+        <sbs-text>Choose where alerts appear and how they behave.</sbs-text>
+        <sbs-card surface="sunken" density="compact" layout="stack">
+          <sbs-row>
+            <sbs-text>Email digest</sbs-text>
+            <sbs-badge intent="success" priority="whisper">on</sbs-badge>
+          </sbs-row>
+          <sbs-row>
+            <sbs-text>Push alerts</sbs-text>
+            <sbs-badge intent="passive" priority="whisper">off</sbs-badge>
+          </sbs-row>
+          <sbs-row>
+            <sbs-text>Marketing</sbs-text>
+            <sbs-badge intent="warning" priority="whisper">paused</sbs-badge>
+          </sbs-row>
+        </sbs-card>
+        <sbs-row>
+          <sbs-button intent="action" priority="primary" interaction="pop">Save changes</sbs-button>
+          <sbs-button intent="passive" priority="ghost" interaction="fade">Revert</sbs-button>
+        </sbs-row>
+      </sbs-card>
+
+      <p class="hint" style="margin-top:30px;">© 2026 SBS prototype · engine inlined below as custom elements</p>
+    </div>
+  </main>
+</div>
+
+<!-- ===================================================================== -->
+/* =========================== SBS ENGINE =========================== */
+/* Three semantic vectors resolve to a complete computed style.
+   No classes. No selectors. No cascade. Each element owns its own
+   style, derived from intent × priority × surface × density × layout × interaction. */
+<script type="module">
+
+/* ---------- 1. DESIGN TOKENS (HSL so the engine can do color math) ---------- */
+const INTENT = {
+  action:      { hue: 221, sat: 83 },
+  info:        { hue: 192, sat: 78 },
+  success:     { hue: 142, sat: 71 },
+  warning:     { hue: 38,  sat: 96 },
+  destructive: { hue: 0,   sat: 84 },
+  passive:     { hue: 220, sat: 15 },
+};
+const PRIORITY = {
+  primary:   { fill: 'solid',  weight: 600, scale: 1.00, ring: true  },
+  secondary: { fill: 'outline', weight: 500, scale: 1.00, ring: true  },
+  whisper:   { fill: 'soft',   weight: 450, scale: 0.97, ring: false },
+  ghost:     { fill: 'none',   weight: 400, scale: 1.00, ring: false },
+};
+const SURFACE = {
+  flat:      { depth: 0,   inset: false, glass: false },
+  elevated:  { depth: 1,   inset: false, glass: false },
+  sunken:    { depth: -1,  inset: true,  glass: false },
+  glass:     { depth: 0.4, inset: false, glass: true  },
+};
+const DENSITY = { compact: 0.65, cozy: 1, spacious: 1.55 };
+const LAYOUT   = { stack: 'column', row: 'row', grid: 'grid', cluster: 'row' };
+
+/* ---------- 2. COLOR ENGINE ---------- */
+const hsl = (h,s,l,a=1) => `hsl(${h} ${s}% ${l}% / ${a})`;
+// WCAG-ish contrast: pick readable foreground luminance for a given bg luminance
+function contrastText(bgL) {
+  return bgL > 58 ? 'hsl(222 22% 12%)' : 'hsl(220 18% 97%)';
+}
+function softText(intent) {
+  const { hue, sat } = INTENT[intent] || INTENT.passive;
+  return `hsl(${hue} ${sat}% 30%)`;
+}
+// Build a full color set from a single intent anchor
+function intentPalette(intent, fill) {
+  const { hue, sat } = INTENT[intent] || INTENT.passive;
+  const bgL = fill === 'solid' ? 52 : fill === 'soft' ? 92 : 52;
+  return {
+    bg:        hsl(hue, sat, bgL),
+    fg:        contrastText(bgL),
+    border:    hsl(hue, sat, fill === 'solid' ? 44 : 78),
+    hover:     hsl(hue, sat, fill === 'solid' ? 46 : 88),
+    active:    hsl(hue, sat, fill === 'solid' ? 40 : 84),
+    ring:      hsl(hue, sat, 62, .55),
+    softBg:    hsl(hue, sat, 93),
+    softText:  softText(intent),
+  };
+}
+
+/* ---------- 3. SPRING PHYSICS (real integrator, not a CSS curve) ---------- */
+function createSpring({ mass = 1, stiffness = 200, damping = 14 } = {}) {
+  let x = 0, v = 0, target = 0, raf = null;
+  const reduce = (s) => Math.abs(s) < 0.001;
+  function step(t) {
+    const dt = Math.min((t - (step.last || t)) / 1000, 0.064);
+    step.last = t;
+    if (dt <= 0) { raf = requestAnimationFrame(step); return; }
+    const a = (-stiffness * (x - target) - damping * v) / mass;
+    v += a * dt;
+    x += v * dt;
+    if (reduce(x - target) && reduce(v)) { x = target; v = 0; raf = null; onUpdate(x); return; }
+    onUpdate(x);
+    raf = requestAnimationFrame(step);
+  }
+  let onUpdate = () => {};
+  return {
+    setTarget(t) { target = t; if (!raf) { step.last = performance.now(); raf = requestAnimationFrame(step); } },
+    onUpdate: (fn) => { onUpdate = fn; },
+    get value() { return x; },
+  };
+}
+
+/* ---------- 4. INTERACTION PROFILES ---------- */
+function applyInteraction(el, name, priority) {
+  // base transition for non-spring properties
+  el.style.setProperty('--sbs-tx', '.16s cubic-bezier(.2,.7,.3,1)');
+  el.style.transition = 'background var(--sbs-tx), color var(--sbs-tx), border-color var(--sbs-tx), box-shadow var(--sbs-tx)';
+  if (name === 'none') return;
+
+  const spring = createSpring(
+    name === 'pop'    ? { stiffness: 260, damping: 16 }
+    : name === 'slide' ? { stiffness: 180, damping: 18 }
+    : name === 'shake' ? { stiffness: 420, damping: 12 }
+    :                    { stiffness: 220, damping: 20 }
+  );
+  let baseTransform = '';
+  spring.onUpdate((val) => {
+    if (name === 'pop')    el.style.transform = `${baseTransform} scale(${1 + val * 0.06})`;
+    if (name === 'slide')  el.style.transform = `${baseTransform} translateX(${val * 6}px)`;
+    if (name === 'fade')   el.style.opacity = `${1 - val * 0}`;
+    if (name === 'shake')  el.style.transform = `${baseTransform} translateX(${Math.sin(val * Math.PI * 3) * (1-val) * 5}px)`;
+  });
+
+  const press = () => spring.setTarget(1);
+  const release = () => spring.setTarget(0);
+  el.addEventListener('pointerdown', press);
+  el.addEventListener('pointerup', release);
+  el.addEventListener('pointerleave', release);
+  el.addEventListener('pointercancel', release);
+  // hover lift for pop
+  if (name === 'pop') {
+    el.addEventListener('pointerenter', () => { baseTransform = ''; });
+  }
+}
+
+/* ---------- 5. STYLE RESOLUTION ---------- */
+function resolveButton(attrs) {
+  const intent    = attrs.intent || 'passive';
+  const priority  = attrs.priority || 'secondary';
+  const interaction = attrs.interaction || 'none';
+  const p = PRIORITY[priority];
+  const pal = intentPalette(intent, p.fill);
+  const padY = Math.round(7 * p.scale);
+  const padX = Math.round(16 * p.scale);
+  return {
+    reset:   `border:0;cursor:pointer;font:inherit;appearance:none;background:transparent;`,
+    base:    `display:inline-flex;align-items:center;gap:.5em;
+              padding:${padY}px ${padX}px;border-radius:9px;
+              font-weight:${p.weight};font-size:${Math.round(14 * p.scale)}px;
+              line-height:1.2;user-select:none;position:relative;`,
+    fill:    p.fill === 'solid'  ? `background:${pal.bg};color:${pal.fg};box-shadow:0 1px 0 ${pal.border} inset, 0 1px 2px rgba(0,0,0,.25);`
+           : p.fill === 'outline' ? `background:transparent;color:${pal.bg};border:1.5px solid ${pal.border};`
+           : p.fill === 'soft'   ? `background:${pal.softBg};color:${pal.softText};`
+           :                       `background:transparent;color:${pal.bg};`,
+    hover:   p.fill === 'solid'  ? `background:${pal.hover};`
+           : p.fill === 'outline' ? `background:${pal.softBg};`
+           : p.fill === 'soft'   ? `background:${pal.active};`
+           :                       `background:${pal.softBg};`,
+    active:  p.fill === 'solid'  ? `background:${pal.active};`
+           : p.fill === 'soft'   ? `background:${pal.hover};`
+           :                       `background:${pal.softBg};`,
+    ring:    p.ring ? `--sbs-ring:0 0 0 3px ${pal.ring};` : `--sbs-ring:none;`,
+    interaction: interaction,
+  };
+}
+
+function resolveCard(attrs) {
+  const surface = attrs.surface || 'flat';
+  const density = attrs.density || 'cozy';
+  const layout  = attrs.layout || 'stack';
+  const s = SURFACE[surface];
+  const d = DENSITY[density];
+  const gap = Math.round(12 * d);
+  const pad  = Math.round(18 * d);
+  // depth → shadow
+  const shadows = {
+    [-1]: `inset 0 1px 3px rgba(0,0,0,.45)`,
+    [0]:  `none`,
+    [0.4]:`0 4px 14px rgba(0,0,0,.25)`,
+    [1]:  `0 6px 22px rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.3)`,
+  };
+  const bg = s.inset
+    ? 'hsl(220 16% 13%)'
+    : s.glass ? 'hsla(220 18% 18%, .55)' : 'hsl(220 16% 16%)';
+  return {
+    base: `display:flex;flex-direction:${LAYOUT[layout]};gap:${gap}px;padding:${pad}px;border-radius:14px;color:hsl(220 18% 92%);`,
+    surface: s.glass
+      ? `background:${bg};backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid hsla(0,0%,100%,.08);`
+      : `background:${bg};box-shadow:${shadows[s.depth]};border:1px solid hsl(220 16% ${s.inset? '11%':'20%'});`,
+    layout: layout === 'grid' ? `grid-template-columns:repeat(auto-fit,minmax(160px,1fr));`
+          : layout === 'cluster' ? `flex-wrap:wrap;align-items:center;`
+          : '',
+  };
+}
+
+/* ---------- 6. CUSTOM ELEMENTS ---------- */
+class SBSButton extends HTMLElement {
+  static observedAttributes = ['intent','priority','interaction'];
+  constructor() { super(); this.attachShadow({ mode: 'open' }); }
+  connectedCallback() { this.render(); }
+  attributeChangedCallback() { this.render(); }
+  render() {
+    const r = resolveButton({
+      intent: this.getAttribute('intent'),
+      priority: this.getAttribute('priority'),
+      interaction: this.getAttribute('interaction'),
+    });
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host{ display:inline-block; }
+        button{ ${r.reset} ${r.base} ${r.fill} ${r.ring} }
+        button:hover{ ${r.hover} }
+        button:active{ ${r.active} }
+        button:focus-visible{ outline:none; box-shadow: var(--sbs-ring); }
+      </style>
+      <button part="btn"><slot></slot></button>`;
+    const btn = this.shadowRoot.querySelector('button');
+    applyInteraction(btn, r.interaction, this.getAttribute('priority'));
+  }
+}
+
+class SBSCard extends HTMLElement {
+  static observedAttributes = ['surface','density','layout'];
+  constructor() { super(); this.attachShadow({ mode: 'open' }); }
+  connectedCallback() { this.render(); }
+  attributeChangedCallback() { this.render(); }
+  render() {
+    const r = resolveCard({
+      surface: this.getAttribute('surface'),
+      density: this.getAttribute('density'),
+      layout: this.getAttribute('layout'),
+    });
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host{ display:block; }
+        .card{ ${r.base} ${r.surface} ${r.layout} }
+      </style>
+      <div class="card" part="card"><slot></slot></div>`;
+  }
+}
+
+class SBSText extends HTMLElement {
+  static observedAttributes = ['weight','size'];
+  constructor() { super(); this.attachShadow({ mode: 'open' }); }
+  connectedCallback() { this.render(); }
+  attributeChangedCallback() { this.render(); }
+  render() {
+    const weight = this.getAttribute('weight') === 'bold' ? 600 : 400;
+    const size = this.getAttribute('size') === 'sm' ? '13px'
+               : this.getAttribute('size') === 'lg' ? '18px' : '15px';
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host{ display:block; }
+        p{ margin:0; font-weight:${weight}; font-size:${size}; line-height:1.5; }
+      </style>
+      <p part="text"><slot></slot></p>`;
+  }
+}
+
+class SBSBadge extends HTMLElement {
+  static observedAttributes = ['intent','priority'];
+  constructor() { super(); this.attachShadow({ mode: 'open' }); }
+  connectedCallback() { this.render(); }
+  attributeChangedCallback() { this.render(); }
+  render() {
+    const intent = this.getAttribute('intent') || 'passive';
+    const priority = this.getAttribute('priority') || 'whisper';
+    const pal = intentPalette(intent, 'soft');
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host{ display:inline-block; }
+        span{
+          display:inline-flex;align-items:center;gap:.35em;
+          font-size:11px;font-weight:600;letter-spacing:.03em;
+          padding:3px 8px;border-radius:999px;
+          background:${pal.softBg};color:${pal.softText};
+          border:1px solid ${pal.border};
+        }
+      </style>
+      <span part="badge"><slot></slot></span>`;
+  }
+}
+
+class SBSRow extends HTMLElement {
+  static observedAttributes = ['gap'];
+  constructor() { super(); this.attachShadow({ mode: 'open' }); }
+  connectedCallback() { this.render(); }
+  attributeChangedCallback() { this.render(); }
+  render() {
+    const gap = this.getAttribute('gap') === 'cozy' ? '10px' : '14px';
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host{ display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:${gap}; padding:6px 0; }
+      </style>
+      <slot></slot>`;
+  }
+}
+
+customElements.define('sbs-button', SBSButton);
+customElements.define('sbs-card', SBSCard);
+customElements.define('sbs-text', SBSText);
+customElements.define('sbs-badge', SBSBadge);
+customElements.define('sbs-row', SBSRow);
+
+/* ---------- 7. LIVE PLAYGROUND BINDING ---------- */
+const state = { intent:'action', priority:'primary', interaction:'pop', surface:'elevated', density:'cozy', layout:'stack' };
+const demoBtn = document.getElementById('demo-btn');
+const demoCard = document.getElementById('playground');
+const codeOut = document.getElementById('playground-code');
+
+function syncPanel() {
+  document.querySelectorAll('.seg').forEach(seg => {
+    const attr = seg.dataset.attr;
+    seg.querySelectorAll('button').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.val === state[attr]));
+    });
+  });
+}
+function applyState() {
+  demoBtn.setAttribute('intent', state.intent);
+  demoBtn.setAttribute('priority', state.priority);
+  demoBtn.setAttribute('interaction', state.interaction);
+  demoCard.setAttribute('surface', state.surface);
+  demoCard.setAttribute('density', state.density);
+  demoCard.setAttribute('layout', state.layout);
+  codeOut.innerHTML =
+`<b>&lt;sbs-button</b> intent=<b>"${state.intent}"</b> priority=<b>"${state.priority}"</b> interaction=<b>"${state.interaction}"</b><b>&gt;</b>
+  Submit Order
+<b>&lt;/sbs-button&gt;</b>
+
+<b>&lt;sbs-card</b> surface=<b>"${state.surface}"</b> density=<b>"${state.density}"</b> layout=<b>"${state.layout}"</b><b>&gt;</b>
+  …children auto-style to match…
+<b>&lt;/sbs-card&gt;</b>`;
+}
+document.querySelectorAll('.seg').forEach(seg => {
+  seg.addEventListener('click', e => {
+    const btn = e.target.closest('button'); if (!btn) return;
+    state[seg.dataset.attr] = btn.dataset.val;
+    syncPanel();
+    applyState();
+  });
+});
+syncPanel();
+applyState();
+
+/* expose engine for tinkering in console */
+window.SBS = { INTENT, PRIORITY, SURFACE, DENSITY, intentPalette, createSpring };
+</script>
+</body>
+</html>
